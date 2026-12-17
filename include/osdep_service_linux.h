@@ -16,6 +16,21 @@
 #define __OSDEP_LINUX_SERVICE_H_
 
 #include <linux/version.h>
+
+/* CentOS 7.9 (RHEL 7.9) backports cfg80211 (~4.17) on 3.10.0-1160.el7. */
+#if defined(RHEL_MAJOR) && defined(RHEL_MINOR)
+#if RHEL_MAJOR == 7 && RHEL_MINOR == 9
+#define RTW_RHEL79 1
+#endif
+#endif
+#ifndef RTW_RHEL79
+#define RTW_RHEL79 0
+#endif
+#if RTW_RHEL79
+#define RTW_CFG80211_VERSION KERNEL_VERSION(4, 17, 0)
+#else
+#define RTW_CFG80211_VERSION LINUX_VERSION_CODE
+#endif
 #include <linux/spinlock.h>
 #include <linux/compiler.h>
 #include <linux/kernel.h>

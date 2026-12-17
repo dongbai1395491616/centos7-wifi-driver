@@ -44,7 +44,7 @@ void rtw_chset_hook_os_channels(struct rf_ctl_t *rfctl)
 	}
 }
 
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 0, 0))
+#if (RTW_CFG80211_VERSION >= KERNEL_VERSION(4, 0, 0))
 bool rtw_regd_is_wiphy_self_managed(struct wiphy *wiphy)
 {
 	return rtw_rfctl_is_disable_sw_channel_plan(wiphy_to_dvobj(wiphy))
@@ -225,7 +225,7 @@ void rtw_update_wiphy_regd(struct wiphy *wiphy, struct get_chplan_resp *chplan, 
 	if (rtnl_lock_needed)
 		rtnl_lock();
 
-	#if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 12, 0))
+	#if (RTW_CFG80211_VERSION >= KERNEL_VERSION(5, 12, 0))
 	ret = regulatory_set_wiphy_regd_sync(wiphy, regd);
 	#else
 	ret = regulatory_set_wiphy_regd_sync_rtnl(wiphy, regd);
@@ -242,7 +242,7 @@ void rtw_update_wiphy_regd(struct wiphy *wiphy, struct get_chplan_resp *chplan, 
 free_regd:
 	rtw_mfree(regd, sizeof(*regd) + sizeof(struct ieee80211_reg_rule) * regd->n_reg_rules);
 }
-#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 0, 0)) */
+#endif /* (RTW_CFG80211_VERSION >= KERNEL_VERSION(4, 0, 0)) */
 
 static void rtw_regd_overide_flags(struct wiphy *wiphy, struct get_chplan_resp *chplan, bool rtnl_lock_needed)
 {
@@ -290,7 +290,7 @@ static void rtw_regd_overide_flags(struct wiphy *wiphy, struct get_chplan_resp *
 		}
 
 		if (channel_set[i].flags & RTW_CHF_NO_IR) {
-			#if (LINUX_VERSION_CODE < KERNEL_VERSION(3, 14, 0))
+			#if (RTW_CFG80211_VERSION < KERNEL_VERSION(3, 14, 0))
 			ch->flags |= IEEE80211_CHAN_NO_IBSS | IEEE80211_CHAN_PASSIVE_SCAN;
 			#else
 			ch->flags |= IEEE80211_CHAN_NO_IR;
@@ -367,7 +367,7 @@ u8 rtw_os_init_channel_set(_adapter *padapter, RT_CHANNEL_INFO *channel_set)
 
 			channel_set[chanset_size].ChannelNum = chan->hw_value;
 			channel_set[chanset_size].band = nl80211_band_to_rtw_band(i);
-			#if (LINUX_VERSION_CODE < KERNEL_VERSION(3, 14, 0))
+			#if (RTW_CFG80211_VERSION < KERNEL_VERSION(3, 14, 0))
 			if (chan->flags & (IEEE80211_CHAN_NO_IBSS | IEEE80211_CHAN_PASSIVE_SCAN))
 			#else
 			if (chan->flags & IEEE80211_CHAN_NO_IR)
@@ -375,13 +375,13 @@ u8 rtw_os_init_channel_set(_adapter *padapter, RT_CHANNEL_INFO *channel_set)
 				channel_set[chanset_size].flags |= RTW_CHF_NO_IR;
 			if (chan->flags & IEEE80211_CHAN_RADAR)
 				channel_set[chanset_size].flags |= RTW_CHF_DFS;
-			#if (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 27))
+			#if (RTW_CFG80211_VERSION >= KERNEL_VERSION(2, 6, 27))
 			if (chan->flags & IEEE80211_CHAN_NO_HT40PLUS)
 				channel_set[chanset_size].flags |= RTW_CHF_NO_HT40U;
 			if (chan->flags & IEEE80211_CHAN_NO_HT40MINUS)
 				channel_set[chanset_size].flags |= RTW_CHF_NO_HT40L;
 			#endif
-			#if (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 9, 0))
+			#if (RTW_CFG80211_VERSION >= KERNEL_VERSION(3, 9, 0))
 			if (chan->flags & IEEE80211_CHAN_NO_80MHZ)
 				channel_set[chanset_size].flags |= RTW_CHF_NO_80MHZ;
 			if (chan->flags & IEEE80211_CHAN_NO_160MHZ)
@@ -429,7 +429,7 @@ s16 rtw_os_get_total_txpwr_regd_lmt_mbm(_adapter *adapter, u8 cch, enum channel_
 			rtw_warn_on(1);
 			continue;
 		}
-		#if (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 4, 0))
+		#if (RTW_CFG80211_VERSION >= KERNEL_VERSION(3, 4, 0))
 		mbm = rtw_min(mbm, ch->max_reg_power * MBM_PDBM);
 		#else
 		/* require max_power == 0 (therefore orig_mpwr set to 0) when wiphy registration */
@@ -441,7 +441,7 @@ exit:
 	return mbm;
 }
 
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 3, 0))
+#if (RTW_CFG80211_VERSION >= KERNEL_VERSION(3, 3, 0))
 static enum rtw_dfs_regd nl80211_dfs_regions_to_rtw_dfs_region(enum nl80211_dfs_regions region)
 {
 	switch (region) {
@@ -456,7 +456,7 @@ static enum rtw_dfs_regd nl80211_dfs_regions_to_rtw_dfs_region(enum nl80211_dfs_
 		return RTW_DFS_REGD_NONE;
 	}
 };
-#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 3, 0)) */
+#endif /* (RTW_CFG80211_VERSION >= KERNEL_VERSION(3, 3, 0)) */
 #endif /* CONFIG_REGD_SRC_FROM_OS */
 
 static enum rtw_regd_inr nl80211_reg_initiator_to_rtw_regd_inr(enum nl80211_reg_initiator initiator)
@@ -492,7 +492,7 @@ static const char *nl80211_reg_initiator_str(enum nl80211_reg_initiator initiato
 	return "UNKNOWN";
 }
 
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 6, 0))
+#if (RTW_CFG80211_VERSION >= KERNEL_VERSION(3, 6, 0))
 static const char *nl80211_user_reg_hint_type_str(enum nl80211_user_reg_hint_type type)
 {
 	switch (type) {
@@ -500,7 +500,7 @@ static const char *nl80211_user_reg_hint_type_str(enum nl80211_user_reg_hint_typ
 		return "USER";
 	case NL80211_USER_REG_HINT_CELL_BASE:
 		return "CELL_BASE";
-	#if (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 16, 0))
+	#if (RTW_CFG80211_VERSION >= KERNEL_VERSION(3, 16, 0))
 	case NL80211_USER_REG_HINT_INDOOR:
 		return "INDOOR";
 	#endif
@@ -510,7 +510,7 @@ static const char *nl80211_user_reg_hint_type_str(enum nl80211_user_reg_hint_typ
 }
 #endif
 
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 3, 0))
+#if (RTW_CFG80211_VERSION >= KERNEL_VERSION(3, 3, 0))
 static const char *nl80211_dfs_regions_str(enum nl80211_dfs_regions region)
 {
 	switch (region) {
@@ -526,7 +526,7 @@ static const char *nl80211_dfs_regions_str(enum nl80211_dfs_regions region)
 	rtw_warn_on(1);
 	return "UNKNOWN";
 };
-#endif /* (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 3, 0)) */
+#endif /* (RTW_CFG80211_VERSION >= KERNEL_VERSION(3, 3, 0)) */
 
 static const char *environment_cap_str(enum environment_cap cap)
 {
@@ -546,13 +546,13 @@ static void dump_requlatory_request(void *sel, struct regulatory_request *reques
 {
 	u8 alpha2_len;
 
-	#if (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 16, 0))
+	#if (RTW_CFG80211_VERSION >= KERNEL_VERSION(4, 16, 0))
 	alpha2_len = 3;
 	#else
 	alpha2_len = 2;
 	#endif
 
-	#if (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 6, 0))
+	#if (RTW_CFG80211_VERSION >= KERNEL_VERSION(3, 6, 0))
 	RTW_PRINT_SEL(sel, "initiator:%s, wiphy_idx:%d, type:%s\n"
 		, nl80211_reg_initiator_str(request->initiator)
 		, request->wiphy_idx
@@ -564,15 +564,15 @@ static void dump_requlatory_request(void *sel, struct regulatory_request *reques
 	#endif
 
 	RTW_PRINT_SEL(sel, "alpha2:%.*s\n", alpha2_len, request->alpha2);
-	#if (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 3, 0))
+	#if (RTW_CFG80211_VERSION >= KERNEL_VERSION(3, 3, 0))
 	RTW_PRINT_SEL(sel, "dfs_region:%s\n", nl80211_dfs_regions_str(request->dfs_region));
 	#endif
 
 	RTW_PRINT_SEL(sel, "intersect:%d\n", request->intersect);
-	#if (LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 38))
+	#if (RTW_CFG80211_VERSION >= KERNEL_VERSION(2, 6, 38))
 	RTW_PRINT_SEL(sel, "processed:%d\n", request->processed);
 	#endif
-	#if (LINUX_VERSION_CODE < KERNEL_VERSION(2, 6, 36))
+	#if (RTW_CFG80211_VERSION < KERNEL_VERSION(2, 6, 36))
 	RTW_PRINT_SEL(sel, "country_ie_checksum:0x%08x\n", request->country_ie_checksum);
 	#endif
 
@@ -586,7 +586,7 @@ static void rtw_reg_notifier(struct wiphy *wiphy, struct regulatory_request *req
 	struct registry_priv *regsty = dvobj_to_regsty(dvobj);
 	enum rtw_regd_inr inr;
 
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 11, 0))
+#if (RTW_CFG80211_VERSION >= KERNEL_VERSION(3, 11, 0))
 	rtw_set_rtnl_lock_holder(dvobj, current);
 #endif
 
@@ -603,7 +603,7 @@ static void rtw_reg_notifier(struct wiphy *wiphy, struct regulatory_request *req
 	if (REGSTY_REGD_SRC_FROM_OS(regsty)) {
 		enum rtw_dfs_regd dfs_region =  RTW_DFS_REGD_NONE;
 
-		#if (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 3, 0))
+		#if (RTW_CFG80211_VERSION >= KERNEL_VERSION(3, 3, 0))
 		dfs_region = nl80211_dfs_regions_to_rtw_dfs_region(request->dfs_region);
 		#endif
 
@@ -623,7 +623,7 @@ static void rtw_reg_notifier(struct wiphy *wiphy, struct regulatory_request *req
 		case NL80211_REGDOM_SET_BY_CORE:
 		case NL80211_REGDOM_SET_BY_COUNTRY_IE:
 		default:
-			#if (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 0, 0))
+			#if (RTW_CFG80211_VERSION >= KERNEL_VERSION(4, 0, 0))
 			rtw_warn_on(rtw_regd_is_wiphy_self_managed(wiphy));
 			#endif
 			if (rtw_get_chplan_cmd(wiphy_to_adapter(wiphy), RTW_CMDF_WAIT_ACK, &chplan) == _SUCCESS)
@@ -634,12 +634,12 @@ static void rtw_reg_notifier(struct wiphy *wiphy, struct regulatory_request *req
 		}
 	}
 
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 11, 0))
+#if (RTW_CFG80211_VERSION >= KERNEL_VERSION(3, 11, 0))
 	rtw_set_rtnl_lock_holder(dvobj, NULL);
 #endif
 }
 
-#if (LINUX_VERSION_CODE < KERNEL_VERSION(3, 9, 0))
+#if (RTW_CFG80211_VERSION < KERNEL_VERSION(3, 9, 0))
 static int rtw_reg_notifier_return(struct wiphy *wiphy, struct regulatory_request *request)
 {
 	rtw_reg_notifier(wiphy, request);
@@ -680,13 +680,13 @@ int rtw_regd_init(struct wiphy *wiphy)
 {
 	struct rtw_wiphy_data *wiphy_data = rtw_wiphy_priv(wiphy);
 
-#if (LINUX_VERSION_CODE < KERNEL_VERSION(3, 9, 0))
+#if (RTW_CFG80211_VERSION < KERNEL_VERSION(3, 9, 0))
 	wiphy->reg_notifier = rtw_reg_notifier_return;
 #else
 	wiphy->reg_notifier = rtw_reg_notifier;
 #endif
 
-#if (LINUX_VERSION_CODE < KERNEL_VERSION(3, 14, 0))
+#if (RTW_CFG80211_VERSION < KERNEL_VERSION(3, 14, 0))
 	wiphy->flags &= ~WIPHY_FLAG_STRICT_REGULATORY;
 	wiphy->flags &= ~WIPHY_FLAG_DISABLE_BEACON_HINTS;
 #else
@@ -694,11 +694,11 @@ int rtw_regd_init(struct wiphy *wiphy)
 	wiphy->regulatory_flags &= ~REGULATORY_DISABLE_BEACON_HINTS;
 #endif
 
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 19, 0)) && (LINUX_VERSION_CODE < KERNEL_VERSION(6, 1, 39))
+#if (RTW_CFG80211_VERSION >= KERNEL_VERSION(3, 19, 0)) && (RTW_CFG80211_VERSION < KERNEL_VERSION(6, 1, 39))
 	wiphy->regulatory_flags |= REGULATORY_IGNORE_STALE_KICKOFF;
 #endif
 
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 0, 0))
+#if (RTW_CFG80211_VERSION >= KERNEL_VERSION(4, 0, 0))
 	if (rtw_regd_is_wiphy_self_managed(wiphy))
 		wiphy->regulatory_flags |= REGULATORY_WIPHY_SELF_MANAGED;
 #endif
@@ -747,7 +747,7 @@ void rtw_regd_deinit(struct wiphy *wiphy)
 void rtw_regd_change_complete_sync(struct wiphy *wiphy, struct get_chplan_resp *chplan, bool rtnl_lock_needed)
 {
 	if (chplan->regd_src == REGD_SRC_RTK_PRIV) {
-		#if (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 0, 0))
+		#if (RTW_CFG80211_VERSION >= KERNEL_VERSION(4, 0, 0))
 		if (rtw_regd_is_wiphy_self_managed(wiphy))
 			rtw_update_wiphy_regd(wiphy, chplan, rtnl_lock_needed);
 		else

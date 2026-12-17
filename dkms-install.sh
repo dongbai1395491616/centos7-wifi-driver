@@ -17,7 +17,7 @@ sudo dkms install -m $PACKAGE_NAME -v $PACKAGE_VER || exit 1
 CONFIG_FILE=/etc/modprobe.d/$MODULE_NAME.conf
 
 sudo cp -v --backup "$SCRIPT_PATH/$MODULE_NAME.conf" $CONFIG_FILE || exit 1
-sudo editor "$CONFIG_FILE"
+if [ -t 0 ] && [ "${NO_EDIT:-0}" != "1" ]; then sudo \${EDITOR:-vi} "$CONFIG_FILE"; fi
 
 sudo modprobe -v $MODULE_NAME
 
