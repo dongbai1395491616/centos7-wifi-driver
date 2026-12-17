@@ -1,4 +1,4 @@
-# RTL88x2CU Linux 无线网卡驱动（CentOS 7.9 深度适配版）
+# RTL88x2CU Linux 无线网卡驱动（CentOS 7.9 / 适配服务器老内核）
 
 [![Build CentOS 7 Kernel Module](https://github.com/dongbai1395491616/centos7-wifi-driver/actions/workflows/build-centos7.yml/badge.svg)](https://github.com/dongbai1395491616/centos7-wifi-driver/actions/workflows/build-centos7.yml)
 [![License: GPL v2](https://img.shields.io/badge/License-GPL%20v2-blue.svg)](./LICENSE)
@@ -7,7 +7,7 @@
 
 **简体中文** | [English](./README_EN.md)
 
-基于 Realtek `rtl88x2cu`（`v5.14.0.3`）维护的 Linux USB 双频（2.4G / 5G 802.11ac）无线网卡驱动，重点解决了 **CentOS 7.9 / RHEL 7.9（`3.10.0-1160.*.el7.x86_64`）** 因内核回移（Backport）API 导致的编译失败与断流问题，同时保持对主线 Linux `4.x / 5.x / 6.x` 内核的向后兼容。
+基于 Realtek `rtl88x2cu`（`v5.14.0.3`）维护的 Linux USB 双频（2.4G / 5G 802.11ac）无线网卡驱动，专为**适配服务器老内核**（如 **CentOS 7.9 / RHEL 7.9 `3.10.0-1160.*.el7.x86_64`**）与工作站长期稳定在线设计，重点解决了老内核 因内核回移（Backport）API 导致的编译失败与断流问题，同时保持对主线 Linux `4.x / 5.x / 6.x` 内核的向后兼容。
 
 ---
 

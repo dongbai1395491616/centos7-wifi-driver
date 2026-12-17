@@ -1,4 +1,4 @@
-# RTL88x2CU Linux USB Wi-Fi Driver (CentOS 7.9 Adapted)
+# RTL88x2CU Linux USB Wi-Fi Driver (CentOS 7.9 & Legacy Server Kernel Adapted)
 
 [![Build CentOS 7 Kernel Module](https://github.com/dongbai1395491616/centos7-wifi-driver/actions/workflows/build-centos7.yml/badge.svg)](https://github.com/dongbai1395491616/centos7-wifi-driver/actions/workflows/build-centos7.yml)
 [![License: GPL v2](https://img.shields.io/badge/License-GPL%20v2-blue.svg)](./LICENSE)
