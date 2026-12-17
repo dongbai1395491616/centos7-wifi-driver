@@ -1,9 +1,24 @@
-.*
+# Kernel module build artifacts
 *.o
 *.ko
+*.ko.xz
+*.ko.zst
 *.mod
-*.cmd
-Module.symvers
-modules.order
-88x2cu.mod.c
-!.gitignore
+*.mod.c
+*.mod.o
+*.symvers
+*.order
+.*.cmd
+.*.d
+.tmp_versions/
+.cache.mk
+Module.markers
+
+# Packaging & CI outputs
+dist/
+
+# Editor & backup files
+*.orig
+*.bak
+*~
+.DS_Store
